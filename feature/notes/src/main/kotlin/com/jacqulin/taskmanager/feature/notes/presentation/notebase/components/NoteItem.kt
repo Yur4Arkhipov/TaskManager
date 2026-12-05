@@ -46,6 +46,7 @@ fun NoteItem(
         ),
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
             .clickable(enabled = !isDeleteModeEnabled, onClick = onNoteClick)
     ) {
         Row(

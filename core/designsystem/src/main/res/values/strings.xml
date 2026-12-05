@@ -160,7 +160,7 @@
     // Language
     <string name="language_system">Системный</string>
     <string name="language_russian">Русский</string>
-    <string name="language_english">English</string>
+    <string name="language_english">Английский</string>
 
     // Voice
     <string name="voice_error_recording_failed">Не удалось получить звук с микрофона. Проверьте разрешение на запись аудио</string>
