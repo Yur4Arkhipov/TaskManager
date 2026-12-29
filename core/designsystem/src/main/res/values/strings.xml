@@ -247,6 +247,7 @@
     <string name="voice_mode_tiny">TinyASR · офлайн</string>
     <string name="voice_mode_tiny_subtitle">Распознавание на устройстве. Завершите запись, чтобы получить текст.</string>
     <string name="tiny_language">Язык диктовки</string>
+    <string name="tiny_licenses">Лицензии распознавания речи</string>
     <string name="tiny_ru">Русский</string>
     <string name="tiny_en">Английский</string>
     <string name="tiny_delete_title">Удалить офлайн-модель?</string>

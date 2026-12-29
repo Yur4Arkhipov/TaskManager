@@ -13,7 +13,7 @@ import java.util.zip.GZIPOutputStream
 class SpeechNativeBridgeTest {
     @Test
     fun loadsTinyAsr() {
-        assertEquals(9, SpeechNativeBridge.version())
+        assertEquals(10, SpeechNativeBridge.version())
     }
 
     @Test
