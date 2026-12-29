@@ -20,6 +20,8 @@ import com.jacqulin.taskmanager.core.data.repository.VoiceInputRepository
 import com.jacqulin.taskmanager.core.data.repository.VoiceInputRepositoryImpl
 import com.jacqulin.taskmanager.core.data.repository.language.LanguageRepository
 import com.jacqulin.taskmanager.core.data.repository.language.LanguageRepositoryImpl
+import com.jacqulin.taskmanager.core.data.repository.speechmodel.SpeechModelRepository
+import com.jacqulin.taskmanager.core.data.repository.speechmodel.SpeechModelRepositoryImpl
 import com.jacqulin.taskmanager.core.data.system.AndroidSystemCapabilitiesCheckerImpl
 import com.jacqulin.taskmanager.core.data.system.SystemCapabilitiesChecker
 import dagger.Binds
@@ -95,5 +97,11 @@ abstract class RepositoriesModule {
     internal abstract fun bindLanguageRepository(
         impl: LanguageRepositoryImpl
     ): LanguageRepository
+
+    @Binds
+    @Singleton
+    internal abstract fun bindSpeechModelRepository(
+        impl: SpeechModelRepositoryImpl,
+    ): SpeechModelRepository
 
 }

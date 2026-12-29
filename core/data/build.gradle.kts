@@ -30,6 +30,7 @@ dependencies {
     implementation(project(":core:storage"))
     implementation(project(":core:network"))
     implementation(project(":core:platform"))
+    implementation(project(":core:work"))
 
 //    implementation(libs.androidx.appcompat)
 //    implementation(libs.androidx.core.ktx)

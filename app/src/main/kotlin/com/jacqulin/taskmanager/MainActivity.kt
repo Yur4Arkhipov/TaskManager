@@ -2,7 +2,6 @@ package com.jacqulin.taskmanager
 
 import android.content.res.Configuration
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -22,16 +21,13 @@ import com.jacqulin.taskmanager.ui.App
 import com.jacqulin.taskmanager.ui.MainActivityViewModel
 import com.jacqulin.taskmanager.ui.rememberAppState
 import com.jacqulin.taskmanager.util.isSystemInDarkTheme
-import com.jacqulin.tendo.core.work.scheduler.SpeechModelDownloadScheduler
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -42,9 +38,6 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var initializeAppLanguageUseCase: InitializeAppLanguageUseCase
 
-    @Inject
-    lateinit var scheduler: SpeechModelDownloadScheduler
-
     private val viewModel: MainActivityViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,22 +45,6 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         initializeAppLanguageUseCase()
-
-        val modelId = "en-ru-uk"
-
-        lifecycleScope.launch {
-            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                scheduler.observe(modelId).collect { works ->
-                    works.forEach { work ->
-                        Log.d("WorkObserver", work.toString())
-                    }
-                }
-            }
-        }
-
-        if (savedInstanceState == null) {
-            scheduler.enqueue("en-ru-uk")
-        }
 
         var themeSettings by mutableStateOf(
             ThemeSettings(

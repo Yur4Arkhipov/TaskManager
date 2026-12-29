@@ -222,5 +222,25 @@
 
     <string name="voice_permission_denied">Audio recording permission is required for speech recognition</string>
     <string name="camera_permission_denied">Camera permission is required to use the camera</string>
-    
+
+    <string name="settings_speech_model_deleted">Speech recognition model deleted</string>
+    <string name="settings_speech_model_delete_error">Failed to delete the speech recognition model</string>
+
+    <string name="settings_speech_model_title">TinyASR offline model</string>
+    <string name="settings_speech_model_description">Russian and English · %1$s</string>
+    <string name="settings_speech_model_download">Download model</string>
+    <string name="settings_speech_model_downloading">Downloading · %1$d%%</string>
+    <string name="settings_speech_model_queued">Waiting to download</string>
+    <string name="settings_speech_model_cancel">Cancel</string>
+    <string name="settings_speech_model_installed">Model installed</string>
+    <string name="settings_speech_model_delete">Delete</string>
+    <string name="settings_speech_model_retry">Retry</string>
+
+    <string name="settings_speech_error_network">Check your internet connection</string>
+    <string name="settings_speech_error_space">Not enough storage space</string>
+    <string name="settings_speech_error_corrupted">The model file is corrupted. Download it again</string>
+    <string name="settings_speech_error_storage">Unable to access the model file</string>
+    <string name="settings_speech_error_unavailable">This model is unavailable for download</string>
+    <string name="settings_speech_error_unknown">Unable to download the model</string>
+
 </resources>

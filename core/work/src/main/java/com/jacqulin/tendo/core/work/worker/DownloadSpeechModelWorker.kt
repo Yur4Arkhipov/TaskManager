@@ -6,12 +6,12 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.jacqulin.taskmanager.core.model.voice.SpeechModelError
 import com.jacqulin.taskmanager.core.network.speechmodel.SpeechModelNetworkException
 import com.jacqulin.tendo.core.work.SpeechModelWorkKeys
 import com.jacqulin.tendo.core.work.catalog.SpeechModelCatalog
 import com.jacqulin.tendo.core.work.installer.SpeechModelInstallException
 import com.jacqulin.tendo.core.work.installer.SpeechModelInstaller
-import com.jacqulin.tendo.core.work.model.SpeechModelWorkError
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.io.IOException
@@ -34,13 +34,13 @@ class DownloadSpeechModelWorker @AssistedInject constructor(
             .getString(SpeechModelWorkKeys.MODEL_ID)
             ?.takeIf { it.isNotBlank() }
             ?: return failure(
-                SpeechModelWorkError.MISSING_MODEL_ID
+                SpeechModelError.MISSING_MODEL_ID
             )
 
         Log.d(TAG, "Model ID: $modelId")
 
         val model = catalog.getById(modelId)
-            ?: return failure(SpeechModelWorkError.MODEL_NOT_FOUND)
+            ?: return failure(SpeechModelError.MODEL_NOT_FOUND)
 
         try {
             installer.install(model) { progress ->
@@ -53,9 +53,9 @@ class DownloadSpeechModelWorker @AssistedInject constructor(
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: SpeechModelInstallException.NotEnoughStorage) {
-            return failure(SpeechModelWorkError.NOT_ENOUGH_STORAGE)
+            return failure(SpeechModelError.NOT_ENOUGH_STORAGE)
         } catch (exception: SpeechModelInstallException.CorruptedFile) {
-            return failure(SpeechModelWorkError.CORRUPTED_FILE)
+            return failure(SpeechModelError.CORRUPTED_FILE)
         } catch (exception: SpeechModelNetworkException) {
             Log.e(TAG, "Network error", exception)
 
@@ -63,7 +63,7 @@ class DownloadSpeechModelWorker @AssistedInject constructor(
         } catch (exception: IOException) {
             Log.e(TAG, "File operation failed", exception)
 
-            return failure(SpeechModelWorkError.UNKNOWN)
+            return failure(SpeechModelError.UNKNOWN)
         }
 
         Log.d(TAG, "Download completed")
@@ -76,7 +76,7 @@ class DownloadSpeechModelWorker @AssistedInject constructor(
     }
 
     private fun failure(
-        error: SpeechModelWorkError,
+        error: SpeechModelError,
     ): Result {
         return Result.failure(
             workDataOf(
@@ -86,7 +86,7 @@ class DownloadSpeechModelWorker @AssistedInject constructor(
     }
 
     private fun retryOrFailure(
-        error: SpeechModelWorkError,
+        error: SpeechModelError,
     ): Result {
         return if (runAttemptCount < MAX_RETRIES) {
             Log.w(TAG, "Retrying download. Attempt: $runAttemptCount")
@@ -103,37 +103,37 @@ class DownloadSpeechModelWorker @AssistedInject constructor(
         return when (exception) {
             is SpeechModelNetworkException.Timeout,
             is SpeechModelNetworkException.Connection -> {
-                retryOrFailure(SpeechModelWorkError.NETWORK_ERROR)
+                retryOrFailure(SpeechModelError.NETWORK_ERROR)
             }
 
             is SpeechModelNetworkException.SecureConnection -> {
-                failure(SpeechModelWorkError.NETWORK_ERROR)
+                failure(SpeechModelError.NETWORK_ERROR)
             }
 
             is SpeechModelNetworkException.Http -> {
                 when (exception.code) {
                     404 -> {
-                        failure(SpeechModelWorkError.MODEL_NOT_FOUND)
+                        failure(SpeechModelError.MODEL_NOT_FOUND)
                     }
 
                     408, 500, 502, 503, 504 -> {
                         if (exception.retryAfter != null) {
-                            failure(SpeechModelWorkError.NETWORK_ERROR)
+                            failure(SpeechModelError.NETWORK_ERROR)
                         } else {
-                            retryOrFailure(SpeechModelWorkError.NETWORK_ERROR)
+                            retryOrFailure(SpeechModelError.NETWORK_ERROR)
                         }
                     }
 
                     429 -> {
                         if (exception.retryAfter != null) {
-                            failure(SpeechModelWorkError.NETWORK_ERROR)
+                            failure(SpeechModelError.NETWORK_ERROR)
                         } else {
-                            retryOrFailure(SpeechModelWorkError.NETWORK_ERROR)
+                            retryOrFailure(SpeechModelError.NETWORK_ERROR)
                         }
                     }
 
                     else -> {
-                        failure(SpeechModelWorkError.NETWORK_ERROR)
+                        failure(SpeechModelError.NETWORK_ERROR)
                     }
                 }
             }

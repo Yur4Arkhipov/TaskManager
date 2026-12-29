@@ -1,6 +1,7 @@
 package com.jacqulin.tendo.core.work.model
 
 import androidx.work.WorkInfo
+import com.jacqulin.taskmanager.core.model.voice.SpeechModelError
 import com.jacqulin.tendo.core.work.SpeechModelWorkKeys
 
 data class SpeechModelWorkInfo(
@@ -10,7 +11,7 @@ data class SpeechModelWorkInfo(
     val runAttemptCount: Int,
     val progress: Int,
     val modelId: String?,
-    val error: SpeechModelWorkError?,
+    val error: SpeechModelError?,
 )
 
 internal fun WorkInfo.toSpeechModelWorkInfo(): SpeechModelWorkInfo =
@@ -29,8 +30,8 @@ internal fun WorkInfo.toSpeechModelWorkInfo(): SpeechModelWorkInfo =
         error = outputData
             .getString(SpeechModelWorkKeys.ERROR_CODE)
             ?.let { code ->
-                SpeechModelWorkError.entries
+                SpeechModelError.entries
                     .find { it.name == code }
-                    ?: SpeechModelWorkError.UNKNOWN
+                    ?: SpeechModelError.UNKNOWN
             },
     )

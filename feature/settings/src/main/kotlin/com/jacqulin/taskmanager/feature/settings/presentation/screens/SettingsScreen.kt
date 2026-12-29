@@ -47,6 +47,7 @@ import com.jacqulin.taskmanager.feature.settings.presentation.components.ColorPa
 import com.jacqulin.taskmanager.feature.settings.presentation.components.LanguageSelector
 import com.jacqulin.taskmanager.feature.settings.presentation.components.ProviderConfigFields
 import com.jacqulin.taskmanager.feature.settings.presentation.components.SettingsSectionCard
+import com.jacqulin.taskmanager.feature.settings.presentation.components.SpeechModelCard
 import com.jacqulin.taskmanager.feature.settings.presentation.components.ThemeSchemeRow
 import com.jacqulin.taskmanager.feature.settings.presentation.components.TokenTextField
 import com.jacqulin.taskmanager.feature.settings.presentation.components.VoiceProviderOptionCard
@@ -110,7 +111,22 @@ fun SettingsScreen(
         onNavigateToTags = onNavigateToTags,
         onLangChanged =  { language ->
             viewModel.onEvent(SettingsEvent.OnLanguageSelected(language))
-        }
+        },
+        onSpeechModelDownload = {
+            viewModel.onEvent(
+                SettingsEvent.OnSpeechModelDownloadClicked
+            )
+        },
+        onSpeechModelCancel = {
+            viewModel.onEvent(
+                SettingsEvent.OnSpeechModelCancelClicked
+            )
+        },
+        onSpeechModelDelete = {
+            viewModel.onEvent(
+                SettingsEvent.OnSpeechModelDeleteClicked
+            )
+        },
     )
 }
 
@@ -124,7 +140,10 @@ fun SettingsScreen(
     onChangeVoiceInputMode: (VoiceInputMode) -> Unit,
     onYandexTokensChanged: (String, String) -> Unit,
     onNavigateToTags: () -> Unit = {},
-    onLangChanged: (AppLanguage) -> Unit = {}
+    onLangChanged: (AppLanguage) -> Unit = {},
+    onSpeechModelDownload: () -> Unit = {},
+    onSpeechModelCancel: () -> Unit = {},
+    onSpeechModelDelete: () -> Unit = {},
 ) {
     Scaffold(
         snackbarHost = {
@@ -257,6 +276,17 @@ fun SettingsScreen(
                                         if (index < VoiceInputMode.entries.size - 1) {
                                             Spacer(modifier = Modifier.height(8.dp))
                                         }
+                                    }
+
+                                    settingsUiState.speechModel?.let { speechModel ->
+                                        Spacer(modifier = Modifier.height(12.dp))
+
+                                        SpeechModelCard(
+                                            uiState = speechModel,
+                                            onDownloadClick = onSpeechModelDownload,
+                                            onCancelClick = onSpeechModelCancel,
+                                            onDeleteClick = onSpeechModelDelete,
+                                        )
                                     }
 
                                     if (!settingsUiState.androidSpeechRecognizerAvailable && isSystemVoiceInputSelected) {

@@ -225,5 +225,23 @@
     <string name="camera_permission_denied">Для использования камеры необходимо предоставить разрешение</string>
     <string name="voice_permission_denied">Для распознавания речи необходимо предоставить разрешение на запись аудио</string>
 
+    <string name="settings_speech_model_deleted">Модель распознавания речи удалена</string>
+    <string name="settings_speech_model_delete_error">Не удалось удалить модель распознавания речи</string>
+    <string name="settings_speech_model_title">Офлайн-модель TinyASR</string>
+    <string name="settings_speech_model_description">Русский и английский · %1$s</string>
+    <string name="settings_speech_model_download">Скачать модель</string>
+    <string name="settings_speech_model_downloading">Загрузка · %1$d%%</string>
+    <string name="settings_speech_model_queued">Ожидание загрузки</string>
+    <string name="settings_speech_model_cancel">Отменить</string>
+    <string name="settings_speech_model_installed">Модель установлена</string>
+    <string name="settings_speech_model_delete">Удалить</string>
+    <string name="settings_speech_model_retry">Повторить</string>
+
+    <string name="settings_speech_error_network">Проверьте подключение к интернету</string>
+    <string name="settings_speech_error_space">Недостаточно свободного места</string>
+    <string name="settings_speech_error_corrupted">Файл модели повреждён. Скачайте его повторно</string>
+    <string name="settings_speech_error_storage">Не удалось получить доступ к файлу модели</string>
+    <string name="settings_speech_error_unavailable">Модель недоступна для скачивания</string>
+    <string name="settings_speech_error_unknown">Не удалось скачать модель</string>
 
 </resources>
