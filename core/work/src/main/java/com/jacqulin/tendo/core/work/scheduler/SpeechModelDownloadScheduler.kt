@@ -38,7 +38,7 @@ class SpeechModelDownloadScheduler @Inject constructor(
                 .setInputData(inputData)
                 .setConstraints(constraints)
                 .setBackoffCriteria(
-                    BackoffPolicy.LINEAR,
+                    BackoffPolicy.EXPONENTIAL,
                     10,
                     TimeUnit.SECONDS,
                 )

@@ -6,6 +6,7 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.jacqulin.taskmanager.core.network.speechmodel.SpeechModelNetworkException
 import com.jacqulin.tendo.core.work.SpeechModelWorkKeys
 import com.jacqulin.tendo.core.work.catalog.SpeechModelCatalog
 import com.jacqulin.tendo.core.work.installer.SpeechModelInstallException
@@ -55,8 +56,12 @@ class DownloadSpeechModelWorker @AssistedInject constructor(
             return failure(SpeechModelWorkError.NOT_ENOUGH_STORAGE)
         } catch (exception: SpeechModelInstallException.CorruptedFile) {
             return failure(SpeechModelWorkError.CORRUPTED_FILE)
+        } catch (exception: SpeechModelNetworkException) {
+            Log.e(TAG, "Network error", exception)
+
+            return handleNetworkError(exception)
         } catch (exception: IOException) {
-            Log.e(TAG, "Download failed", exception)
+            Log.e(TAG, "File operation failed", exception)
 
             return failure(SpeechModelWorkError.UNKNOWN)
         }
@@ -80,7 +85,64 @@ class DownloadSpeechModelWorker @AssistedInject constructor(
         )
     }
 
+    private fun retryOrFailure(
+        error: SpeechModelWorkError,
+    ): Result {
+        return if (runAttemptCount < MAX_RETRIES) {
+            Log.w(TAG, "Retrying download. Attempt: $runAttemptCount")
+
+            Result.retry()
+        } else {
+            failure(error)
+        }
+    }
+
+    private fun handleNetworkError(
+        exception: SpeechModelNetworkException,
+    ): Result {
+        return when (exception) {
+            is SpeechModelNetworkException.Timeout,
+            is SpeechModelNetworkException.Connection -> {
+                retryOrFailure(SpeechModelWorkError.NETWORK_ERROR)
+            }
+
+            is SpeechModelNetworkException.SecureConnection -> {
+                failure(SpeechModelWorkError.NETWORK_ERROR)
+            }
+
+            is SpeechModelNetworkException.Http -> {
+                when (exception.code) {
+                    404 -> {
+                        failure(SpeechModelWorkError.MODEL_NOT_FOUND)
+                    }
+
+                    408, 500, 502, 503, 504 -> {
+                        if (exception.retryAfter != null) {
+                            failure(SpeechModelWorkError.NETWORK_ERROR)
+                        } else {
+                            retryOrFailure(SpeechModelWorkError.NETWORK_ERROR)
+                        }
+                    }
+
+                    429 -> {
+                        if (exception.retryAfter != null) {
+                            failure(SpeechModelWorkError.NETWORK_ERROR)
+                        } else {
+                            retryOrFailure(SpeechModelWorkError.NETWORK_ERROR)
+                        }
+                    }
+
+                    else -> {
+                        failure(SpeechModelWorkError.NETWORK_ERROR)
+                    }
+                }
+            }
+        }
+    }
+
     private companion object {
         const val TAG = "SpeechModelWorker"
+
+        const val MAX_RETRIES = 3
     }
 }
