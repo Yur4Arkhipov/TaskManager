@@ -6,6 +6,7 @@ import com.jacqulin.taskmanager.core.model.ColorPalette
 import com.jacqulin.taskmanager.core.model.DarkThemeConfig
 import com.jacqulin.taskmanager.core.model.UserData
 import com.jacqulin.taskmanager.core.model.VoiceInputMode
+import com.jacqulin.taskmanager.core.model.voice.SpeechLanguage
 import com.jacqulin.taskmanager.core.storage.security.SecureTokenStorage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -25,6 +26,7 @@ internal class UserDataRepositoryImpl @Inject constructor(
                     darkThemeConfig = it.darkThemeConfig,
                     colorPalette = it.colorPalette,
                     voiceInputMode = it.voiceInputMode,
+                    speechLanguage = it.speechLanguage,
                 )
             }
 
@@ -33,6 +35,9 @@ internal class UserDataRepositoryImpl @Inject constructor(
 
     override suspend fun setColorPalette(palette: ColorPalette) =
         userPreferencesDataSource.setColorPalette(palette)
+
+    override suspend fun setSpeechLanguage(language: SpeechLanguage) =
+        userPreferencesDataSource.setSpeechLanguage(language)
 
     override suspend fun setVoiceInputMode(mode: VoiceInputMode) =
         userPreferencesDataSource.setVoiceInputMode(mode)

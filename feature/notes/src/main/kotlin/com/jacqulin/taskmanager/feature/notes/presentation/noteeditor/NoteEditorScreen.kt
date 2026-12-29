@@ -3,6 +3,7 @@
 import android.Manifest
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -45,6 +46,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import coil3.compose.AsyncImage
 import com.jacqulin.taskmanager.core.designsystem.component.CenterAlignedAppBar
 import com.jacqulin.taskmanager.core.designsystem.component.VoiceErrorOverlay
@@ -64,6 +67,13 @@ fun NoteEditorScreen(
     viewModel: NoteEditorViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    BackHandler(enabled = uiState.voiceState is VoiceState.Recording) {
+        viewModel.cancelRecordingIfActive()
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        viewModel.cancelRecordingIfActive()
+    }
+
     var cameraSessionUri by remember { mutableStateOf<Uri?>(null) }
 
     val context = LocalContext.current
@@ -298,6 +308,7 @@ fun NoteEditorScreen(
                     VoiceError.RecognitionFailed -> stringResource(R.string.voice_error_recognition_failed)
                     VoiceError.Network -> stringResource(R.string.voice_error_network)
                     VoiceError.Unauthorized -> stringResource(R.string.voice_error_unauthorized)
+                    VoiceError.OfflineModelUnavailable -> stringResource(R.string.voice_error_offline_model)
                     VoiceError.EmptyResult -> stringResource(R.string.voice_error_empty_result)
                     VoiceError.Unknown -> stringResource(R.string.tasks_voice_unknown_error)
                 },

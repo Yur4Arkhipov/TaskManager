@@ -61,6 +61,8 @@ fun VoiceSuccessOverlay(
 
             Text(
                 text = taskTitle,
+                maxLines = 5,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleMedium,
                 color = colorScheme.onSurface,
                 textAlign = TextAlign.Center

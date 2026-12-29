@@ -34,7 +34,8 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit2.converter.gson)
 
-    // Okhttp
+    // OkHttp
+    implementation(libs.okhttp.client)
     implementation(libs.okhttp.logging.interceptor)
 
     // Serialization

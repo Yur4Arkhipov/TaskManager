@@ -42,11 +42,14 @@ import com.jacqulin.taskmanager.core.model.AppSnackbarType
 import com.jacqulin.taskmanager.core.model.ColorPalette
 import com.jacqulin.taskmanager.core.model.DarkThemeConfig
 import com.jacqulin.taskmanager.core.model.VoiceInputMode
+import com.jacqulin.taskmanager.core.model.voice.SpeechLanguage
+import com.jacqulin.taskmanager.core.model.voice.SpeechModelState
 import com.jacqulin.taskmanager.designsystem.R
 import com.jacqulin.taskmanager.feature.settings.presentation.components.ColorPaletteRow
 import com.jacqulin.taskmanager.feature.settings.presentation.components.LanguageSelector
 import com.jacqulin.taskmanager.feature.settings.presentation.components.ProviderConfigFields
 import com.jacqulin.taskmanager.feature.settings.presentation.components.SettingsSectionCard
+import com.jacqulin.taskmanager.feature.settings.presentation.components.SpeechModelCard
 import com.jacqulin.taskmanager.feature.settings.presentation.components.ThemeSchemeRow
 import com.jacqulin.taskmanager.feature.settings.presentation.components.TokenTextField
 import com.jacqulin.taskmanager.feature.settings.presentation.components.VoiceProviderOptionCard
@@ -110,7 +113,23 @@ fun SettingsScreen(
         onNavigateToTags = onNavigateToTags,
         onLangChanged =  { language ->
             viewModel.onEvent(SettingsEvent.OnLanguageSelected(language))
-        }
+        },
+        onSpeechLanguage = { viewModel.onEvent(SettingsEvent.OnSpeechLanguageChanged(it)) },
+        onSpeechModelDownload = {
+            viewModel.onEvent(
+                SettingsEvent.OnSpeechModelDownloadClicked
+            )
+        },
+        onSpeechModelCancel = {
+            viewModel.onEvent(
+                SettingsEvent.OnSpeechModelCancelClicked
+            )
+        },
+        onSpeechModelDelete = {
+            viewModel.onEvent(
+                SettingsEvent.OnSpeechModelDeleteClicked
+            )
+        },
     )
 }
 
@@ -124,7 +143,11 @@ fun SettingsScreen(
     onChangeVoiceInputMode: (VoiceInputMode) -> Unit,
     onYandexTokensChanged: (String, String) -> Unit,
     onNavigateToTags: () -> Unit = {},
-    onLangChanged: (AppLanguage) -> Unit = {}
+    onLangChanged: (AppLanguage) -> Unit = {},
+    onSpeechLanguage: (SpeechLanguage) -> Unit = {},
+    onSpeechModelDownload: () -> Unit = {},
+    onSpeechModelCancel: () -> Unit = {},
+    onSpeechModelDelete: () -> Unit = {},
 ) {
     Scaffold(
         snackbarHost = {
@@ -227,7 +250,9 @@ fun SettingsScreen(
                             title = stringResource(R.string.settings_voice_input),
                             isExpanded = isVoiceInputExpanded,
                             onToggleExpanded = { isVoiceInputExpanded = !isVoiceInputExpanded },
-                            infoText = stringResource(R.string.settings_voice_input_hint),
+                            infoText = settingsUiState.speechModel?.let {
+                                stringResource(R.string.settings_voice_input_hint)
+                            },
                             content = {
                                 Column(
                                     modifier = Modifier.fillMaxWidth(),
@@ -236,7 +261,11 @@ fun SettingsScreen(
                                     val currentMode = settingsUiState.settings.voiceInputMode
                                     val isSystemVoiceInputSelected = currentMode == VoiceInputMode.LIVE
                                     val isYandexVoiceInputSelected = currentMode == VoiceInputMode.YANDEX_SPEECH
-                                    VoiceInputMode.entries.forEachIndexed { index, mode ->
+                                    val installed = settingsUiState.speechModel?.state == SpeechModelState.Installed
+                                    val modes = VoiceInputMode.entries.filter {
+                                        it != VoiceInputMode.TINY_ASR || installed || currentMode == it
+                                    }
+                                    modes.forEachIndexed { index, mode ->
                                         val isSelected = currentMode == mode
                                         VoiceProviderOptionCard(
                                             title = getVoiceModeTitle(mode),
@@ -250,13 +279,26 @@ fun SettingsScreen(
                                                 voiceInputMode = mode,
                                                 onYandexTokensChanged = onYandexTokensChanged,
                                                 areYandexTokensConfigured = settingsUiState.areYandexTokensConfigured,
-                                                onFutureTokenChanged = { }
                                             )
                                         }
 
-                                        if (index < VoiceInputMode.entries.size - 1) {
+                                        if (index < modes.size - 1) {
                                             Spacer(modifier = Modifier.height(8.dp))
                                         }
+                                    }
+
+                                    settingsUiState.speechModel?.let { speechModel ->
+                                        Spacer(modifier = Modifier.height(12.dp))
+
+                                        SpeechModelCard(
+                                            language = settingsUiState.speechLanguage,
+                                            selected = currentMode == VoiceInputMode.TINY_ASR,
+                                            onLanguage = onSpeechLanguage,
+                                            uiState = speechModel,
+                                            onDownloadClick = onSpeechModelDownload,
+                                            onCancelClick = onSpeechModelCancel,
+                                            onDeleteClick = onSpeechModelDelete,
+                                        )
                                     }
 
                                     if (!settingsUiState.androidSpeechRecognizerAvailable && isSystemVoiceInputSelected) {
@@ -313,17 +355,17 @@ fun SettingsScreen(
 @Composable
 private fun getVoiceModeTitle(mode: VoiceInputMode): String =
     when (mode) {
+        VoiceInputMode.TINY_ASR -> stringResource(R.string.voice_mode_tiny)
         VoiceInputMode.LIVE -> stringResource(R.string.voice_mode_live)
         VoiceInputMode.YANDEX_SPEECH -> stringResource(R.string.voice_mode_yandex_speech)
-//        VoiceInputMode.FUTURE -> stringResource(R.string.coming_soon_label)
     }
 
 @Composable
 private fun getVoiceModeSubtitle(mode: VoiceInputMode): String =
     when (mode) {
+        VoiceInputMode.TINY_ASR -> stringResource(R.string.voice_mode_tiny_subtitle)
         VoiceInputMode.LIVE -> stringResource(R.string.voice_mode_live_subtitle)
         VoiceInputMode.YANDEX_SPEECH -> stringResource(R.string.voice_mode_yandex_subtitle)
-//        VoiceInputMode.FUTURE -> stringResource(R.string.coming_soon_label)
     }
 
 @Preview(showBackground = true)

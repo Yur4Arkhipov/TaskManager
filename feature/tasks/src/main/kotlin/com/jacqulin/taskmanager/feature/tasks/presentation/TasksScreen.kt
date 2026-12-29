@@ -3,6 +3,7 @@ package com.jacqulin.taskmanager.feature.tasks.presentation
 import android.Manifest
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
@@ -36,6 +37,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jacqulin.taskmanager.core.designsystem.component.FloatingActionButton
 import com.jacqulin.taskmanager.core.designsystem.component.TopAppBar
@@ -65,6 +68,13 @@ fun TasksScreen(
     onNavigateToTags: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    BackHandler(enabled = uiState.voiceState is VoiceState.Recording) {
+        viewModel.cancelRecordingIfActive()
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        viewModel.cancelRecordingIfActive()
+    }
+
     
     val context = LocalContext.current
 
@@ -334,6 +344,7 @@ fun TasksScreen(
                     VoiceError.RecognitionFailed -> stringResource(R.string.voice_error_recognition_failed)
                     VoiceError.Network -> stringResource(R.string.voice_error_network)
                     VoiceError.Unauthorized -> stringResource(R.string.voice_error_unauthorized)
+                    VoiceError.OfflineModelUnavailable -> stringResource(R.string.voice_error_offline_model)
                     VoiceError.EmptyResult -> stringResource(R.string.voice_error_empty_result)
                     VoiceError.Unknown -> stringResource(R.string.tasks_voice_unknown_error)
                 },
