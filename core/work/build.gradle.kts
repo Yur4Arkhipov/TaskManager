@@ -23,6 +23,9 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:model"))
+    implementation(project(":core:network"))
+    implementation(project(":core:storage"))
 
     // Dagger Hilt
     implementation(libs.hilt.android)

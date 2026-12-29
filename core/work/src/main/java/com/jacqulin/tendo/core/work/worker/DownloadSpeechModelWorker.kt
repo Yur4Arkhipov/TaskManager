@@ -7,18 +7,21 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.jacqulin.tendo.core.work.SpeechModelWorkKeys
+import com.jacqulin.tendo.core.work.catalog.SpeechModelCatalog
+import com.jacqulin.tendo.core.work.installer.SpeechModelInstallException
 import com.jacqulin.tendo.core.work.installer.SpeechModelInstaller
 import com.jacqulin.tendo.core.work.model.SpeechModelWorkError
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import kotlinx.coroutines.delay
-import kotlin.time.Duration.Companion.seconds
+import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 
 @HiltWorker
 class DownloadSpeechModelWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
-    private val installer: SpeechModelInstaller
+    private val installer: SpeechModelInstaller,
+    private val catalog: SpeechModelCatalog,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -35,18 +38,27 @@ class DownloadSpeechModelWorker @AssistedInject constructor(
 
         Log.d(TAG, "Model ID: $modelId")
 
-        if (modelId != "en-ru-uk") {
-            return failure(SpeechModelWorkError.MODEL_NOT_FOUND)
-        }
+        val model = catalog.getById(modelId)
+            ?: return failure(SpeechModelWorkError.MODEL_NOT_FOUND)
 
-        installer.install(modelId) { progress ->
-            setProgress(
-                workDataOf(
-                    SpeechModelWorkKeys.PROGRESS to progress,
+        try {
+            installer.install(model) { progress ->
+                setProgress(
+                    workDataOf(
+                        SpeechModelWorkKeys.PROGRESS to progress,
+                    )
                 )
-            )
+            }
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: SpeechModelInstallException.NotEnoughStorage) {
+            return failure(SpeechModelWorkError.NOT_ENOUGH_STORAGE)
+        } catch (exception: SpeechModelInstallException.CorruptedFile) {
+            return failure(SpeechModelWorkError.CORRUPTED_FILE)
+        } catch (exception: IOException) {
+            Log.e(TAG, "Download failed", exception)
 
-            Log.d(TAG, "Download progress: $progress%")
+            return failure(SpeechModelWorkError.UNKNOWN)
         }
 
         Log.d(TAG, "Download completed")
