@@ -84,7 +84,7 @@ internal class SpeechModelStorageImpl @Inject constructor(
 
         return File(
             getModelsDirectory(),
-            "$modelId$MODEL_EXTENSION",
+            if (modelId == "silero_vad") "silero_vad.onnx.gz" else "$modelId$MODEL_EXTENSION",
         )
     }
 

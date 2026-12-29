@@ -123,7 +123,7 @@
     <string name="settings_language">Язык интерфейса</string>
     <string name="settings_tags">Метки</string>
     <string name="settings_tag_management">Управление метками задач</string>
-    <string name="settings_voice_input_hint">Для корректного голосового ввода используйте язык приложения</string>
+    <string name="settings_voice_input_hint">Для диктовки без интернета скачайте пакет и выберите TinyASR. Если модель уже есть, загрузятся только недостающие файлы.</string>
     <string name="settings_yandex_tokens_saved">Данные для Yandex сохранены</string>
     <string name="settings_yandex_tokens_save_error">Не удалось сохранить токены Yandex</string>
 
@@ -168,6 +168,7 @@
     <string name="voice_error_recognition_failed">Служба распознавания речи недоступна или не поддерживает выбранный язык</string>
     <string name="voice_error_network">Не удалось подключиться к службе распознавания</string>
     <string name="voice_error_unauthorized">Нет доступа к службе распознавания</string>
+    <string name="voice_error_offline_model">Скачайте офлайн-модель в разделе «Настройки → Голосовой ввод».</string>
     <string name="voice_error_empty_result">Не удалось распознать речь. Попробуйте ещё раз</string>
     <string name="voice_recording">Говорите — текст существует здесь</string>
 
@@ -228,7 +229,7 @@
     <string name="settings_speech_model_deleted">Модель распознавания речи удалена</string>
     <string name="settings_speech_model_delete_error">Не удалось удалить модель распознавания речи</string>
     <string name="settings_speech_model_title">Офлайн-модель TinyASR</string>
-    <string name="settings_speech_model_description">Русский и английский · %1$s</string>
+    <string name="settings_speech_model_description">Один пакет для обоих языков · %1$s</string>
     <string name="settings_speech_model_download">Скачать модель</string>
     <string name="settings_speech_model_downloading">Загрузка · %1$d%%</string>
     <string name="settings_speech_model_queued">Ожидание загрузки</string>
@@ -244,4 +245,12 @@
     <string name="settings_speech_error_unavailable">Модель недоступна для скачивания</string>
     <string name="settings_speech_error_unknown">Не удалось скачать модель</string>
 
+    <string name="voice_mode_tiny">TinyASR · офлайн</string>
+    <string name="voice_mode_tiny_subtitle">Распознавание на устройстве. Завершите запись, чтобы получить текст.</string>
+    <string name="tiny_language">Язык диктовки</string>
+    <string name="tiny_ru">Русский</string>
+    <string name="tiny_en">Английский</string>
+    <string name="tiny_delete_title">Удалить офлайн-модель?</string>
+    <string name="tiny_select_other">Сначала выберите другой способ голосового ввода.</string>
+    <string name="tiny_delete_message">Для повторной установки понадобится интернет.</string>
 </resources>

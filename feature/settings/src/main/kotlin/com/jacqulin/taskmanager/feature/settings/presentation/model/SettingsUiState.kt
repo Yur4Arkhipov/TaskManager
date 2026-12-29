@@ -1,6 +1,7 @@
 package com.jacqulin.taskmanager.feature.settings.presentation.model
 
 import com.jacqulin.taskmanager.core.model.AppLanguage
+import com.jacqulin.taskmanager.core.model.voice.SpeechLanguage
 
 sealed interface SettingsUiState {
 
@@ -13,5 +14,6 @@ sealed interface SettingsUiState {
         val areYandexTokensConfigured: Boolean = false,
         val lang: AppLanguage = AppLanguage.ENGLISH,
         val speechModel: SpeechModelUiState? = null,
+        val speechLanguage: SpeechLanguage = SpeechLanguage.RUSSIAN,
     ) : SettingsUiState
 }

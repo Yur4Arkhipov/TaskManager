@@ -13,6 +13,7 @@ import com.jacqulin.taskmanager.core.domain.tasks.UpdateTaskStatusUseCase
 import com.jacqulin.taskmanager.core.domain.voice.VoiceInputUseCase
 import com.jacqulin.taskmanager.core.model.Task
 import com.jacqulin.taskmanager.core.model.voice.SpeechRecognitionEvent
+import com.jacqulin.taskmanager.core.model.voice.SpeechRecognitionException
 import com.jacqulin.taskmanager.core.model.voice.SpeechRecognitionFailure
 import com.jacqulin.taskmanager.designsystem.R
 import com.jacqulin.taskmanager.feature.tasks.presentation.model.MainScreenState
@@ -211,6 +212,7 @@ class TasksScreenViewModel @Inject constructor(
 
             // Voice
             is TasksEvent.VoiceInputStopClicked -> {
+                if (voiceState.value !is VoiceState.Recording) return
                 log("Stop voice input clicked")
                 setVoiceState(VoiceState.Processing)
                 viewModelScope.launch {
@@ -219,7 +221,9 @@ class TasksScreenViewModel @Inject constructor(
                             showRecognizedTextInSheet(text)
                         }
                         .onFailure {
-                            setVoiceState(VoiceState.Error(VoiceError.RecognitionFailed))
+                            val error = (it as? SpeechRecognitionException)?.reason?.toVoiceError()
+                                ?: VoiceError.RecognitionFailed
+                            setVoiceState(VoiceState.Error(error))
                         }
                 }
             }
@@ -250,6 +254,10 @@ class TasksScreenViewModel @Inject constructor(
         }
     }
 
+    fun cancelRecordingIfActive() {
+        if (voiceState.value is VoiceState.Recording) onEvent(TasksEvent.VoiceInputCancel)
+    }
+
     private fun startSpeechRecognition() {
         setVoiceState(VoiceState.Recording())
 
@@ -273,7 +281,9 @@ class TasksScreenViewModel @Inject constructor(
                     }
 
                     is SpeechRecognitionEvent.PartialResult -> {
-                        setVoiceState(VoiceState.Recording(event.text))
+                        if (voiceState.value is VoiceState.Recording) {
+                            setVoiceState(VoiceState.Recording(event.text.takeLast(300)))
+                        }
                     }
 
                     is SpeechRecognitionEvent.Result -> {
@@ -307,6 +317,7 @@ class TasksScreenViewModel @Inject constructor(
         SpeechRecognitionFailure.ServiceBusy,
         SpeechRecognitionFailure.TooManyRequests,
         SpeechRecognitionFailure.UnsupportedLanguage -> VoiceError.RecognitionFailed
+        SpeechRecognitionFailure.OfflineModelUnavailable -> VoiceError.OfflineModelUnavailable
         SpeechRecognitionFailure.NoMatch -> VoiceError.EmptyResult
         SpeechRecognitionFailure.Network -> VoiceError.Network
         SpeechRecognitionFailure.AudioInput,

@@ -1,5 +1,6 @@
 package com.jacqulin.taskmanager.core.data.repository.speechmodel
 
+import com.jacqulin.core.tendo.speech.OfflineDictation
 import com.jacqulin.taskmanager.core.model.voice.SpeechLanguage
 import com.jacqulin.taskmanager.core.model.voice.SpeechModel
 import com.jacqulin.taskmanager.core.model.voice.SpeechModelError
@@ -26,12 +27,12 @@ internal class SpeechModelRepositoryImpl @Inject constructor(
     private val storageRevision = MutableStateFlow(0L)
 
     override fun getAvailableModels(): List<SpeechModel> =
-        catalog.getAll()
+        if (OfflineDictation.isSupported) catalog.getAll() else emptyList()
 
     override fun getModelByLanguage(
         language: SpeechLanguage,
     ): SpeechModel? =
-        catalog.getByLanguage(language)
+        if (OfflineDictation.isSupported) catalog.getByLanguage(language) else null
 
     override fun download(modelId: String) {
         scheduler.enqueue(modelId)
@@ -47,19 +48,18 @@ internal class SpeechModelRepositoryImpl @Inject constructor(
         val model = catalog.getById(modelId)
             ?: return false
 
-        return storage.isInstalled(
-            modelId = model.id,
-            expectedSize = model.sizeBytes,
-        ) && storage.verifyChecksum(
-            modelId = model.id,
-            expectedSha256 = model.sha256,
-        )
+        return model.assets.all { asset ->
+            storage.isInstalled(asset.id, asset.sizeBytes) && storage.verifyChecksum(asset.id, asset.sha256)
+        }
     }
 
     override suspend fun delete(modelId: String) {
-        storage.delete(modelId)
-
-        storageRevision.update { it + 1 }
+        val model = catalog.getById(modelId) ?: return
+        try {
+            model.assets.forEach { storage.delete(it.id) }
+        } finally {
+            storageRevision.update { it + 1 }
+        }
     }
 
     override fun observeModelState(
@@ -101,17 +101,9 @@ internal class SpeechModelRepositoryImpl @Inject constructor(
         }
 
         return try {
-            val hasExpectedSize = storage.isInstalled(
-                modelId = model.id,
-                expectedSize = model.sizeBytes,
-            )
-
-            if (hasExpectedSize) {
-                val isValid = storage.verifyChecksum(
-                    modelId = model.id,
-                    expectedSha256 = model.sha256,
-                )
-
+            val complete = model.assets.all { storage.isInstalled(it.id, it.sizeBytes) }
+            if (complete) {
+                val isValid = model.assets.all { storage.verifyChecksum(it.id, it.sha256) }
                 return if (isValid) {
                     SpeechModelState.Installed
                 } else {

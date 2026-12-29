@@ -103,7 +103,7 @@
     <string name="settings_language">Interface language</string>
     <string name="settings_tags">Tags</string>
     <string name="settings_tag_management">Task tag management</string>
-    <string name="settings_voice_input_hint">For correct voice input, use the app language</string>
+    <string name="settings_voice_input_hint">To dictate offline, download the package and select TinyASR. Only missing files will be downloaded.</string>
     <string name="settings_tokens">Token balance</string>
     <string name="settings_show_secret">Show entered value</string>
     <string name="settings_hide_secret">Hide entered value</string>
@@ -168,6 +168,7 @@
     <string name="voice_error_recognition_failed">Speech recognition service is unavailable or doesn\'t support the selected language</string>
     <string name="voice_error_network">Failed to connect to the recognition service</string>
     <string name="voice_error_unauthorized">No access to the recognition service</string>
+    <string name="voice_error_offline_model">Download the offline model in Settings → Voice input.</string>
     <string name="voice_error_empty_result">Failed to recognize speech. Try again</string>
     <string name="voice_recording">Speak — text will appear here </string>
 
@@ -227,7 +228,7 @@
     <string name="settings_speech_model_delete_error">Failed to delete the speech recognition model</string>
 
     <string name="settings_speech_model_title">TinyASR offline model</string>
-    <string name="settings_speech_model_description">Russian and English · %1$s</string>
+    <string name="settings_speech_model_description">One package for both languages · %1$s</string>
     <string name="settings_speech_model_download">Download model</string>
     <string name="settings_speech_model_downloading">Downloading · %1$d%%</string>
     <string name="settings_speech_model_queued">Waiting to download</string>
@@ -243,4 +244,12 @@
     <string name="settings_speech_error_unavailable">This model is unavailable for download</string>
     <string name="settings_speech_error_unknown">Unable to download the model</string>
 
+    <string name="voice_mode_tiny">TinyASR · offline</string>
+    <string name="voice_mode_tiny_subtitle">On-device recognition. Finish recording to insert the text.</string>
+    <string name="tiny_language">Dictation language</string>
+    <string name="tiny_ru">Russian</string>
+    <string name="tiny_en">English</string>
+    <string name="tiny_delete_title">Delete offline model?</string>
+    <string name="tiny_select_other">Select another voice input method first.</string>
+    <string name="tiny_delete_message">You will need an internet connection to reinstall it.</string>
 </resources>

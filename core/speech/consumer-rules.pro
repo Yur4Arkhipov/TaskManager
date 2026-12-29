@@ -1,0 +1,1 @@
+-keep class com.jacqulin.core.tendo.speech.SpeechNativeBridge { *; }

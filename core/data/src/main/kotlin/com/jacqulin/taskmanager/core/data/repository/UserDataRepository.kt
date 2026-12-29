@@ -5,6 +5,7 @@ import com.jacqulin.taskmanager.core.model.ColorPalette
 import com.jacqulin.taskmanager.core.model.DarkThemeConfig
 import com.jacqulin.taskmanager.core.model.UserData
 import com.jacqulin.taskmanager.core.model.VoiceInputMode
+import com.jacqulin.taskmanager.core.model.voice.SpeechLanguage
 import kotlinx.coroutines.flow.Flow
 
 interface UserDataRepository {
@@ -27,6 +28,8 @@ interface UserDataRepository {
      * Sets preferred voice input mode
      */
     suspend fun setVoiceInputMode(mode: VoiceInputMode)
+
+    suspend fun setSpeechLanguage(language: SpeechLanguage)
 
     /**
      * Sets Yandex tokens

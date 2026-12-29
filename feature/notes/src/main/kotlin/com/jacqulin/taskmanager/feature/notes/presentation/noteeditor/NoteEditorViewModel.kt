@@ -12,6 +12,7 @@ import com.jacqulin.taskmanager.core.domain.notes.SaveNoteUseCase
 import com.jacqulin.taskmanager.core.domain.voice.VoiceInputUseCase
 import com.jacqulin.taskmanager.core.model.Note
 import com.jacqulin.taskmanager.core.model.voice.SpeechRecognitionEvent
+import com.jacqulin.taskmanager.core.model.voice.SpeechRecognitionException
 import com.jacqulin.taskmanager.core.model.voice.SpeechRecognitionFailure
 import com.jacqulin.taskmanager.designsystem.R
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -105,6 +106,7 @@ class NoteEditorViewModel @Inject constructor(
                 emitEffect(NoteEditorEffect.RequestVoicePermission)
             }
             NoteEditorEvent.VoiceInputStopClicked -> {
+                if (_uiState.value.voiceState !is VoiceState.Recording) return
                 log("Stop voice input clicked")
                 setVoiceState(VoiceState.Processing)
                 viewModelScope.launch {
@@ -118,7 +120,9 @@ class NoteEditorViewModel @Inject constructor(
                             }
                         }
                         .onFailure {
-                            setVoiceState(VoiceState.Error(VoiceError.RecognitionFailed))
+                            val error = (it as? SpeechRecognitionException)?.reason?.toVoiceError()
+                                ?: VoiceError.RecognitionFailed
+                            setVoiceState(VoiceState.Error(error))
                         }
                 }
             }
@@ -158,6 +162,10 @@ class NoteEditorViewModel @Inject constructor(
         }
     }
 
+    fun cancelRecordingIfActive() {
+        if (_uiState.value.voiceState is VoiceState.Recording) onEvent(NoteEditorEvent.VoiceInputCancel)
+    }
+
     private fun startSpeechRecognition() {
         setVoiceState(VoiceState.Recording())
 
@@ -181,7 +189,9 @@ class NoteEditorViewModel @Inject constructor(
                     }
 
                     is SpeechRecognitionEvent.PartialResult -> {
-                        setVoiceState(VoiceState.Recording(event.text))
+                        if (_uiState.value.voiceState is VoiceState.Recording) {
+                            setVoiceState(VoiceState.Recording(event.text.takeLast(300)))
+                        }
                     }
 
                     is SpeechRecognitionEvent.Result -> {
@@ -210,6 +220,7 @@ class NoteEditorViewModel @Inject constructor(
         SpeechRecognitionFailure.ServiceBusy,
         SpeechRecognitionFailure.TooManyRequests,
         SpeechRecognitionFailure.UnsupportedLanguage -> VoiceError.RecognitionFailed
+        SpeechRecognitionFailure.OfflineModelUnavailable -> VoiceError.OfflineModelUnavailable
         SpeechRecognitionFailure.NoMatch -> VoiceError.EmptyResult
         SpeechRecognitionFailure.Network -> VoiceError.Network
         SpeechRecognitionFailure.AudioInput,

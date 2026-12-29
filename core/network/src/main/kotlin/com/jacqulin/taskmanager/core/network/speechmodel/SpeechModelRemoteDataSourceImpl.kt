@@ -29,6 +29,7 @@ internal class SpeechModelRemoteDataSourceImpl @Inject constructor(
 
         val request = Request.Builder()
             .url(url)
+            .header("Accept-Encoding", "identity")
             .get()
             .build()
 

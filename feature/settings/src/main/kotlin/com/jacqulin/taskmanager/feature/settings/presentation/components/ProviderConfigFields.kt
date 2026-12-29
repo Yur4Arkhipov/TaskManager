@@ -31,12 +31,11 @@ internal fun ProviderConfigFields(
     voiceInputMode: VoiceInputMode,
     onYandexTokensChanged: (String, String) -> Unit,
     areYandexTokensConfigured: Boolean,
-    onFutureTokenChanged: (String) -> Unit
 ) {
     val focusManager = LocalFocusManager.current
 
     when (voiceInputMode) {
-        VoiceInputMode.LIVE -> Unit
+        VoiceInputMode.LIVE, VoiceInputMode.TINY_ASR -> Unit
         VoiceInputMode.YANDEX_SPEECH -> {
             var iamToken by remember { mutableStateOf("") }
             var folderId by remember { mutableStateOf("") }
@@ -103,30 +102,5 @@ internal fun ProviderConfigFields(
                 }
             }
         }
-        /* VoiceInputMode.FUTURE -> {
-            var token by remember { mutableStateOf("") }
-            val hasChanged = token != ""
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            TokenTextField(
-                value = token,
-                onValueChange = { token = it },
-                placeholder = R.string.yandex_iam_token_label,
-            )
-
-            AnimatedVisibility(visible = hasChanged) {
-                Column {
-                    Spacer(Modifier.height(6.dp))
-                    Button(
-                        onClick = { },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                    ) {
-                        Text(stringResource(R.string.save))
-                    }
-                }
-            }
-        }*/
     }
 }

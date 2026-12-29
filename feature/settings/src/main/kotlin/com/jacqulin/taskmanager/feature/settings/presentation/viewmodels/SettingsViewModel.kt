@@ -10,6 +10,7 @@ import com.jacqulin.taskmanager.core.domain.settings.ObserveUserDataUseCase
 import com.jacqulin.taskmanager.core.domain.settings.SetColorPaletteUseCase
 import com.jacqulin.taskmanager.core.domain.settings.SetDarkThemeConfigUseCase
 import com.jacqulin.taskmanager.core.domain.settings.SetLanguageUseCase
+import com.jacqulin.taskmanager.core.domain.settings.SetSpeechLanguageUseCase
 import com.jacqulin.taskmanager.core.domain.settings.SetVoiceInputModeUseCase
 import com.jacqulin.taskmanager.core.domain.settings.SetYandexTokensUseCase
 import com.jacqulin.taskmanager.core.domain.voice.SpeechModelUseCase
@@ -55,6 +56,7 @@ class SettingsViewModel @Inject constructor(
     checkYandexSpeechRecognizerAvailabilityUseCase: CheckYandexSpeechRecognizerAvailabilityUseCase,
     getLanguageUseCase: GetLanguageUseCase,
     private val setLanguageUseCase: SetLanguageUseCase,
+    private val setSpeechLanguageUseCase: SetSpeechLanguageUseCase,
     private val speechModelUseCase: SpeechModelUseCase,
 ) : ViewModel() {
 
@@ -124,6 +126,7 @@ class SettingsViewModel @Inject constructor(
                 areYandexTokensConfigured = areTokensConfigured,
                 lang = lang,
                 speechModel = speechModel,
+                speechLanguage = userData.speechLanguage,
             )
         }
             .stateIn(
@@ -138,6 +141,9 @@ class SettingsViewModel @Inject constructor(
         when (event) {
             is SettingsEvent.OnColorPaletteChanged -> onColorPaletteChanged(event.palette)
             is SettingsEvent.OnDarkThemeConfigChanged -> onDarkThemeConfigChanged(event.config)
+            is SettingsEvent.OnSpeechLanguageChanged -> {
+                viewModelScope.launch { setSpeechLanguageUseCase(event.language) }
+            }
             is SettingsEvent.OnVoiceInputModeChanged -> onVoiceInputModeChanged(event.mode)
             is SettingsEvent.OnYandexTokensChanged -> onYandexTokensChanged(event.iamToken, event.folderId)
             is SettingsEvent.OnLanguageSelected -> onLanguageSelected(event.language)
@@ -168,6 +174,8 @@ class SettingsViewModel @Inject constructor(
     }
 
     private fun onVoiceInputModeChanged(mode: VoiceInputMode) {
+        val state = settingsUiState.value as? SettingsUiState.Success ?: return
+        if (mode == VoiceInputMode.TINY_ASR && state.speechModel?.state != SpeechModelState.Installed) return
         viewModelScope.launch { setVoiceInputModeUseCase(mode) }
     }
 
@@ -199,12 +207,10 @@ class SettingsViewModel @Inject constructor(
     private fun onSpeechModelDeleteClicked() {
         val model = speechModel ?: return
 
-        val currentState =
-            (settingsUiState.value as? SettingsUiState.Success)
-                ?.speechModel
-                ?.state
-
-        if (currentState != SpeechModelState.Installed) return
+        val state = settingsUiState.value as? SettingsUiState.Success ?: return
+        if (state.settings.voiceInputMode == VoiceInputMode.TINY_ASR ||
+            state.speechModel?.state != SpeechModelState.Installed
+        ) return
 
         viewModelScope.launch {
             try {

@@ -1,87 +1,67 @@
 package com.jacqulin.tendo.core.work.installer
 
-import android.util.Log
+import com.jacqulin.taskmanager.core.model.voice.SpeechAsset
 import com.jacqulin.taskmanager.core.model.voice.SpeechModel
+import com.jacqulin.taskmanager.core.network.speechmodel.SpeechModelNetworkException
 import com.jacqulin.taskmanager.core.network.speechmodel.SpeechModelRemoteDataSource
 import com.jacqulin.taskmanager.core.storage.speechmodel.SpeechModelStorage
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class SpeechModelInstaller @Inject constructor(
     private val remoteDataSource: SpeechModelRemoteDataSource,
     private val storage: SpeechModelStorage,
 ) {
 
-    suspend fun install(
-        model: SpeechModel,
-        onProgress: suspend (Int) -> Unit,
-    ) {
-        require(model.sizeBytes > 0)
+    // A cancelled worker can still be closing its output when the user retries.
+    private val lock = Mutex()
 
-        Log.d(TAG, "Installing model: ${model.id}")
-
-        if (isModelValid(model)) {
-            Log.d(TAG, "Model already installed")
-
-            onProgress(100)
-            return
+    suspend fun install(model: SpeechModel, onProgress: suspend (Int) -> Unit) = lock.withLock {
+        val missing = model.assets.filterNot { asset ->
+            storage.isInstalled(asset.id, asset.sizeBytes) &&
+                storage.verifyChecksum(asset.id, asset.sha256)
         }
+        missing.forEach { storage.delete(it.id) }
+        val total = missing.sumOf { it.sizeBytes }
+        if (storage.getAvailableSpace() < total) throw SpeechModelInstallException.NotEnoughStorage()
 
-        // Удаляем остатки предыдущей неудачной загрузки
-        storage.delete(model.id)
-
-        if (storage.getAvailableSpace() < model.sizeBytes) {
-            throw SpeechModelInstallException.NotEnoughStorage()
-        }
-
+        var completed = 0L
         var lastProgress = -1
-
-        storage.writeModel(
-            modelId = model.id,
-            expectedSize = model.sizeBytes,
-        ) { outputStream ->
-
-            remoteDataSource.download(
-                url = model.url,
-                outputStream = outputStream,
-            ) { downloadedBytes, _ ->
-
-                val progress = (
-                        downloadedBytes * 100L / model.sizeBytes
-                        ).coerceIn(0L, 99L).toInt()
-
-                if (progress != lastProgress) {
-                    lastProgress = progress
-
+        for (asset in missing) {
+            download(asset) { bytes ->
+                val progress = ((completed + bytes) * 100 / total).toInt().coerceAtMost(99)
+                if (progress > lastProgress) {
                     onProgress(progress)
+                    lastProgress = progress
+                }
+            }
+            if (!storage.verifyChecksum(asset.id, asset.sha256)) {
+                storage.delete(asset.id)
+                throw SpeechModelInstallException.CorruptedFile()
+            }
+            completed += asset.sizeBytes
+        }
+        onProgress(100)
+    }
+
+    private suspend fun download(asset: SpeechAsset, onBytes: suspend (Long) -> Unit) {
+        suspend fun from(url: String) {
+            storage.writeModel(asset.id, asset.sizeBytes) { output ->
+                remoteDataSource.download(url, output) { bytes, _ ->
+                    if (bytes > asset.sizeBytes) throw SpeechModelInstallException.CorruptedFile()
+                    onBytes(bytes)
                 }
             }
         }
 
-        Log.d(TAG, "Verifying model checksum")
-
-        if (!storage.verifyChecksum(model.id, model.sha256)) {
-            storage.delete(model.id)
-
-            throw SpeechModelInstallException.CorruptedFile()
+        try {
+            from(asset.url)
+        } catch (_: SpeechModelNetworkException) {
+            // The mirror serves the same gzip file. Both sources use the same pinned checksum.
+            from(asset.mirrorUrl)
         }
-
-        onProgress(100)
-
-        Log.d(TAG, "Model installed successfully")
-    }
-
-    private suspend fun isModelValid(
-        model: SpeechModel,
-    ): Boolean =
-        storage.isInstalled(
-            modelId = model.id,
-            expectedSize = model.sizeBytes,
-        ) && storage.verifyChecksum(
-            modelId = model.id,
-            expectedSha256 = model.sha256,
-        )
-
-    private companion object {
-        const val TAG = "SpeechModelInstaller"
     }
 }
