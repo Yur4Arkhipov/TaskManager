@@ -106,6 +106,7 @@ dependencies {
     implementation(project(":feature:tasks"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:home"))
+    implementation(project(":core:work"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -141,4 +142,8 @@ dependencies {
 
     // For App Compat
     implementation(libs.androidx.appcompat)
+
+    // WorkManager
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.hilt.work)
 }
