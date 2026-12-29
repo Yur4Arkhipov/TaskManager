@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -16,9 +18,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -84,6 +88,7 @@ internal fun SpeechModelCard(
                 onCancelClick = onCancelClick,
                 onDeleteClick = { confirmDelete = true },
             )
+            SpeechLicenses()
         }
     }
 
@@ -109,6 +114,41 @@ internal fun SpeechModelCard(
             },
         )
     }
+}
+
+@Composable
+private fun SpeechLicenses() {
+    var visible by rememberSaveable { mutableStateOf(false) }
+    val title = stringResource(R.string.tiny_licenses)
+    TextButton(onClick = { visible = true }) { Text(title) }
+    if (!visible) return
+
+    val assets = LocalContext.current.assets
+    val licenses = remember(assets) {
+        fun read(name: String) = assets.open("licenses/$name.txt").bufferedReader().use { it.readText() }
+        listOf(
+            "TinyASR · Apache 2.0" to read("TinyASR"),
+            "Silero VAD · MIT" to read("SileroVAD"),
+        )
+    }
+    AlertDialog(
+        onDismissRequest = { visible = false },
+        title = { Text(title) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                licenses.forEach { (name, terms) ->
+                    Text(name, style = MaterialTheme.typography.titleSmall)
+                    Text(terms, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { visible = false }) { Text(stringResource(android.R.string.ok)) }
+        },
+    )
 }
 
 private class SpeechModelPreviewProvider :

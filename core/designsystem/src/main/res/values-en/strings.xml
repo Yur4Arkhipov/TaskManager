@@ -247,6 +247,7 @@
     <string name="voice_mode_tiny">TinyASR · offline</string>
     <string name="voice_mode_tiny_subtitle">On-device recognition. Finish recording to insert the text.</string>
     <string name="tiny_language">Dictation language</string>
+    <string name="tiny_licenses">Speech recognition licenses</string>
     <string name="tiny_ru">Russian</string>
     <string name="tiny_en">English</string>
     <string name="tiny_delete_title">Delete offline model?</string>

@@ -177,7 +177,12 @@ AppNavHost
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+Собственный код Tendo распространяется под [лицензией MIT](LICENSE.md).
+
+Для офлайн-диктовки используются [TinyASR и языковая модель](https://github.com/dkaraush/tinyasr/tree/ded454fb883c967cbb970a866170ada4b7f85fc9)
+под [Apache 2.0](core/speech/src/main/assets/licenses/TinyASR.txt)
+и [Silero VAD](https://github.com/snakers4/silero-vad) под [MIT](core/speech/src/main/assets/licenses/SileroVAD.txt).
+Тексты доступны в настройках голосового ввода. [Сведения об исходниках движка](core/speech/third_party/README.md).
 
 
 # Что я хотел бы добавить при наличии времени

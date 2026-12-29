@@ -88,8 +88,8 @@ extern "C" JNIEXPORT jlong JNICALL BRIDGE(openSession)(
         }
         if (!session->models) throw std::runtime_error(err);
         tinyasr_set_threads(session->models, 2);
-        session->decoder = tinyasr_session_new(session->models, lang.data, lang.data, nullptr, 4, 0);
-        if (!session->decoder) throw std::runtime_error("Cannot initialize TinyASR");
+        session->decoder = tinyasr_session_new(session->models, lang.data, nullptr, 4, 0, err, sizeof err);
+        if (!session->decoder) throw std::runtime_error(err[0] ? err : "Cannot initialize TinyASR");
         return reinterpret_cast<jlong>(session.release());
     } catch (const std::exception &error) {
         fail(env, error.what());

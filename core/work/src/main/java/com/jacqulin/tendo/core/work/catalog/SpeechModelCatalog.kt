@@ -42,10 +42,10 @@ class SpeechModelCatalog @Inject constructor() {
 
     private companion object {
         const val REVISION =
-            "444b8ff30da9237f4b0e9532bf483d158dde40cb"
+            "0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239"
 
         const val MIRROR =
-            "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models"
+            "https://raw.githubusercontent.com/dkaraush/tinyasr/ded454fb883c967cbb970a866170ada4b7f85fc9/models"
 
         const val BASE_URL =
             "https://huggingface.co/TelegramMessenger/TinyASR/resolve/$REVISION/models"
